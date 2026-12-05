@@ -6,6 +6,7 @@ export interface MeltdownRuleDependencies extends MeltdownDependencies {
   clientRegistry?: ClientRegistry;
   playerResearchRegistry?: PlayerResearchRegistry;
 }
+export declare const MELTDOWN_PRIORITY = 3500;
 export declare const getRules: (
   dependencies?: MeltdownRuleDependencies
 ) => ProcessYield[];

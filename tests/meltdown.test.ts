@@ -8,6 +8,7 @@ import CityGrowthRegistry from '@civ-clone/core-city-growth/CityGrowthRegistry';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import CityImprovementRegistry from '@civ-clone/core-city-improvement/CityImprovementRegistry';
 import CityRegistry from '@civ-clone/core-city/CityRegistry';
+import { Low } from '@civ-clone/core-rule/Priorities';
 import CivilDisorder from '@civ-clone/core-city-happiness/Rules/CivilDisorder';
 import Client from '@civ-clone/core-client/Client';
 import ClientRegistry from '@civ-clone/core-client/ClientRegistry';
@@ -28,7 +29,7 @@ import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprov
 import World from '@civ-clone/core-world/World';
 import built from '@civ-clone/civ1-world/Rules/TileImprovement/built';
 import { expect } from 'chai';
-import meltdown from '../Rules/City/meltdown';
+import meltdown, { MELTDOWN_PRIORITY } from '../Rules/City/meltdown';
 import setUpCity from '@civ-clone/civ1-city/tests/lib/setUpCity';
 
 // civ-clone/web-renderer#1280: a Nuclear Plant in a city of the human's in civil disorder, whose player doesn't know
@@ -42,6 +43,7 @@ describe('city:process-yield:meltdown', (): void => {
     fusionPower = false,
     rolls = [0],
     neighbour = false,
+    settledByLow = false,
   }: {
     disorder?: boolean;
     owner?: 'human' | 'computer';
@@ -49,6 +51,7 @@ describe('city:process-yield:meltdown', (): void => {
     fusionPower?: boolean;
     rolls?: number[];
     neighbour?: boolean;
+    settledByLow?: boolean;
   } = {}) => {
     const ruleRegistry = new RuleRegistry(),
       clientRegistry = new ClientRegistry(),
@@ -60,6 +63,8 @@ describe('city:process-yield:meltdown', (): void => {
       engine = new Engine(),
       world = new World(new FillGenerator(7, 7, Grassland), ruleRegistry),
       events: City[] = [];
+
+    let disordered = disorder;
 
     await world.build();
 
@@ -92,8 +97,19 @@ describe('city:process-yield:meltdown', (): void => {
       ...built(tileImprovementRegistry, engine),
       new CivilDisorder(
         new Criterion((disorderCity: City): boolean => disorderCity === city),
-        new Effect((): boolean => disorder)
+        new Effect((): boolean => disordered)
       ),
+      // As civ1-city-happiness's `settle-captured-disorder`, at `Low`: the city captured into disorder is settled.
+      ...(settledByLow
+        ? [
+            new ProcessYield(
+              new Low(),
+              new Effect((): void => {
+                disordered = false;
+              })
+            ),
+          ]
+        : []),
       ...meltdown({
         cityGrowthRegistry,
         cityImprovementRegistry,
@@ -171,6 +187,7 @@ describe('city:process-yield:meltdown', (): void => {
       polluted,
       process,
       rolls,
+      ruleRegistry,
       size,
     };
   };
@@ -255,6 +272,41 @@ describe('city:process-yield:meltdown', (): void => {
 
     expect(size()).equal(4);
     expect(size(other!)).equal(3);
+  });
+
+  it('should judge the disorder after the `Low` rules have settled it', async (): Promise<void> => {
+    const { events, process, rolls, size } = await setUp({
+      settledByLow: true,
+    });
+
+    process();
+
+    expect(MELTDOWN_PRIORITY).greaterThan(new Low().value());
+    expect(size()).equal(7);
+    expect(events).eql([]);
+    expect(rolls).eql([0]);
+  });
+
+  it("should not pollute a square already polluted, nor roll for it, nor a neighbouring city's", async (): Promise<void> => {
+    const { city, other, polluted, process, rolls, ruleRegistry } = await setUp(
+        {
+          neighbour: true,
+          // The meltdown, then one roll for each of the 6 squares left.
+          rolls: [0, 0, 0, 0, 0, 0, 0, 0.5],
+        }
+      ),
+      [first] = city
+        .tile()
+        .getNeighbours()
+        .filter((tile: Tile): boolean => tile !== other!.tile());
+
+    new Pollution(first, ruleRegistry);
+
+    process();
+
+    expect(polluted()).not.include(other!.tile());
+    expect(polluted()).length(7);
+    expect(rolls).eql([0.5]);
   });
 
   it('should be the rule the civilopedia describes', (): void => {

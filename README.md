@@ -17,3 +17,6 @@ through `lib/meltdown`): a city in civil disorder with a Nuclear Plant, whose pl
 1 time in 3. Each city on its square and the 8 around it loses half its size, rounded down. Each land square there
 without a city or pollution is polluted 2 times in 3, and the plant is lost; no unit is harmed
 (civ-clone/web-renderer#1280).
+
+It runs after every `Low` `ProcessYield` rule (`MELTDOWN_PRIORITY`): after the pollution roll, and after
+civ1-city-happiness settles a captured city's disorder, so only its citizens' disorder counts, as v474.05.

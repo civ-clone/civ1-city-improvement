@@ -60,7 +60,7 @@ export const register = (game: Game): void => {
       game.rng,
       game.clients
     ),
-    // After the pollution roll, as v474.05 (civ-clone/web-renderer#1280).
+    // After the pollution roll, as v474.05, by its priority (civ-clone/web-renderer#1280).
     ...cityMeltdown({
       cityGrowthRegistry: game.cityGrowth,
       cityImprovementRegistry: game.cityImprovements,
