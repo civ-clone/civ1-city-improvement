@@ -99,17 +99,7 @@ describe('city:process-yield:meltdown', (): void => {
         new Criterion((disorderCity: City): boolean => disorderCity === city),
         new Effect((): boolean => disordered)
       ),
-      // As civ1-city-happiness's `settle-captured-disorder`, at `Low`: the city captured into disorder is settled.
-      ...(settledByLow
-        ? [
-            new ProcessYield(
-              new Low(),
-              new Effect((): void => {
-                disordered = false;
-              })
-            ),
-          ]
-        : []),
+
       ...meltdown({
         cityGrowthRegistry,
         cityImprovementRegistry,
@@ -120,7 +110,19 @@ describe('city:process-yield:meltdown', (): void => {
         randomNumberGenerator: (): number => rolls.shift() ?? 0.99,
         ruleRegistry,
         tileImprovementRegistry,
-      })
+      }),
+      // Registered after the meltdown, so only the priorities put it first.
+      // As civ1-city-happiness's `settle-captured-disorder`, at `Low`: the city captured into disorder is settled.
+      ...(settledByLow
+        ? [
+            new ProcessYield(
+              new Low(),
+              new Effect((): void => {
+                disordered = false;
+              })
+            ),
+          ]
+        : [])
     );
 
     cityRegistry.register(city);
