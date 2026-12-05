@@ -10,3 +10,10 @@ As v474.05, only the human's cities roll for pollution (`civ1-city-improvement:c
 `isHuman`: a player with a client, none of them an `AIClient`). In a game with no such seat (all computer players, or a
 game only watched), no city pollutes. `civ1-enhanced` rolls for every city, superseding this rule while its set is on
 (civ-clone/web-renderer#954).
+## Nuclear meltdown
+
+As v474.05, after the pollution roll and only for the human's cities (`civ1-city-improvement:city/process-yield/meltdown`,
+through `lib/meltdown`): a city in civil disorder with a Nuclear Plant, whose player doesn't know Fusion Power, melts down
+1 time in 3. Each city on its square and the 8 around it loses half its size, rounded down. Each land square there
+without a city or pollution is polluted 2 times in 3, and the plant is lost; no unit is harmed
+(civ-clone/web-renderer#1280).
