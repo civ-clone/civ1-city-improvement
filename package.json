@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@civ-clone/base-city-growth-limit": "^0.1.0",
+    "@civ-clone/base-city-happiness": "^0.1.3",
     "@civ-clone/base-city-pollution": "^0.1.0",
     "@civ-clone/base-diplomacy-declaration-peace": "^0.1.0",
     "@civ-clone/civ1-difficulty": "github:civ-clone/civ1-difficulty",

@@ -4,3 +4,6 @@ export declare const HYDRO_PLANT_SITE_RULE =
 /** A city of the human's may pollute a square around it each turn, as v474.05: no other city does. */
 export declare const POLLUTION_RULE =
   'civ1-city-improvement:city/process-yield/pollution';
+/** A city of the human's in civil disorder may have its Nuclear Plant melt down, as v474.05: no other city does. */
+export declare const MELTDOWN_RULE =
+  'civ1-city-improvement:city/process-yield/meltdown';
