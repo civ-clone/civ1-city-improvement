@@ -15,6 +15,7 @@ import cityMeltdown from './Rules/City/meltdown';
 import cityPollution from './Rules/City/pollution';
 import cityPollutionDivisor from './Rules/City/pollution-divisor';
 import cityImprovementCreated from './Rules/CityImprovement/created';
+import cityYield from './Rules/City/yield';
 import cityYieldModifier from './Rules/City/yield-modifier';
 import playerResearchComplete from './Rules/Player/research-complete';
 import unitCreated from './Rules/Unit/created';
@@ -74,6 +75,7 @@ export const register = (game: Game): void => {
     }),
     ...cityPollutionDivisor(game.cityImprovements),
     ...cityImprovementCreated(game.cityImprovements, game.engine),
+    ...cityYield(game.cityImprovements),
     ...cityYieldModifier(game.cityImprovements),
     ...playerResearchComplete(game.cityImprovements, game.cities, game.engine),
     ...unitCreated(game.cityImprovements, game.unitImprovements)

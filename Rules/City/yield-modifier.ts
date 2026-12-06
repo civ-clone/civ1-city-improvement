@@ -1,6 +1,5 @@
 import {
   Bank,
-  Courthouse,
   Factory,
   HydroPlant,
   Library,
@@ -14,7 +13,7 @@ import {
   CityImprovementRegistry,
   instance as cityImprovementRegistryInstance,
 } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
-import { Corruption, Gold, Luxuries, Production, Research } from '../../Yields';
+import { Gold, Luxuries, Production, Research } from '../../Yields';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -37,7 +36,7 @@ export const factories: [typeof CityImprovement, number][] = [
   plantQuarters: number = 2;
 
 // As v474.05, each of these adds half of the running total, so a Bank adds half of what the Marketplace left. The
-//  Courthouse's half is of the corruption, which is counted as trade lost, so it halves it.
+//  Courthouse halves corruption before the trade is split (`Rules/City/yield`, civ-clone/web-renderer#1278).
 export const runningTotalModifiers: [
   typeof CityImprovement,
   typeof Yield,
@@ -47,7 +46,6 @@ export const runningTotalModifiers: [
   [Marketplace, Luxuries, 0.5],
   [Bank, Gold, 0.5],
   [Bank, Luxuries, 0.5],
-  [Courthouse, Corruption, 0.5],
 ];
 
 // As v474.05, a Library and a University each add half of the city's base science, not of what the other added.
@@ -88,7 +86,7 @@ export const getRules: (
             type: 'yield_percent',
             subject: Improvement,
             yield: YieldType,
-            value: YieldType === Corruption ? -multiplier : multiplier,
+            value: multiplier,
             of: 'total',
           })
         )
