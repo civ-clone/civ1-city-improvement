@@ -11,6 +11,7 @@ import cityCost from './Rules/City/cost';
 import cityCreated from './Rules/City/created';
 import cityDestroyed from './Rules/City/destroyed';
 import cityGrow from './Rules/City/grow';
+import cityMeltdown from './Rules/City/meltdown';
 import cityPollution from './Rules/City/pollution';
 import cityPollutionDivisor from './Rules/City/pollution-divisor';
 import cityImprovementCreated from './Rules/CityImprovement/created';
@@ -59,6 +60,18 @@ export const register = (game: Game): void => {
       game.rng,
       game.clients
     ),
+    // After the pollution roll, as v474.05, by its priority (civ-clone/web-renderer#1280).
+    ...cityMeltdown({
+      cityGrowthRegistry: game.cityGrowth,
+      cityImprovementRegistry: game.cityImprovements,
+      cityRegistry: game.cities,
+      clientRegistry: game.clients,
+      engine: game.engine,
+      playerResearchRegistry: game.playerResearch,
+      randomNumberGenerator: game.rng,
+      ruleRegistry: game.rules,
+      tileImprovementRegistry: game.tileImprovements,
+    }),
     ...cityPollutionDivisor(game.cityImprovements),
     ...cityImprovementCreated(game.cityImprovements, game.engine),
     ...cityYieldModifier(game.cityImprovements),
