@@ -13,3 +13,6 @@ export const POLLUTION_RULE =
 /** A city of the human's in civil disorder may have its Nuclear Plant melt down, as v474.05: no other city does. */
 export const MELTDOWN_RULE =
   'civ1-city-improvement:city/process-yield/meltdown';
+
+/** A Courthouse halves its city's corruption before the trade is split, as v474.05. */
+export const COURTHOUSE_RULE = 'civ1-city-improvement:city/yield/courthouse';

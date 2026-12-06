@@ -3,11 +3,13 @@
 //  set that supersedes one does: imported, a rename breaks the other package's build rather than leaving both rules
 //  running.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.MELTDOWN_RULE = exports.POLLUTION_RULE = exports.HYDRO_PLANT_SITE_RULE = void 0;
+exports.COURTHOUSE_RULE = exports.MELTDOWN_RULE = exports.POLLUTION_RULE = exports.HYDRO_PLANT_SITE_RULE = void 0;
 /** Whether a city may build a Hydro Plant where it stands: Mountains or a River among its eight neighbours. */
 exports.HYDRO_PLANT_SITE_RULE = 'civ1-city-improvement:city/build/hydro-plant-site';
 /** A city of the human's may pollute a square around it each turn, as v474.05: no other city does. */
 exports.POLLUTION_RULE = 'civ1-city-improvement:city/process-yield/pollution';
 /** A city of the human's in civil disorder may have its Nuclear Plant melt down, as v474.05: no other city does. */
 exports.MELTDOWN_RULE = 'civ1-city-improvement:city/process-yield/meltdown';
+/** A Courthouse halves its city's corruption before the trade is split, as v474.05. */
+exports.COURTHOUSE_RULE = 'civ1-city-improvement:city/yield/courthouse';
 //# sourceMappingURL=RuleIds.js.map

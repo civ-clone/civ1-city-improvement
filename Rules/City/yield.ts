@@ -4,6 +4,7 @@ import {
 } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import { COURTHOUSE_RULE } from '../../RuleIds';
 import { Corruption } from '../../Yields';
 import { Courthouse } from '../../CityImprovements';
 import Criterion from '@civ-clone/core-rule/Criterion';
@@ -14,7 +15,7 @@ import Yield from '@civ-clone/core-yield/Yield';
 import YieldRule from '@civ-clone/core-city/Rules/Yield';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 
-export const COURTHOUSE_RULE = 'civ1-city-improvement:city/yield/courthouse';
+export { COURTHOUSE_RULE };
 
 // After civ1-city's corruption (`High`) and before the trade is split into luxuries, taxes and science (civ1-trade-rate's
 //  rule, `Normal`).

@@ -1,7 +1,7 @@
 import { CityImprovementRegistry } from '@civ-clone/core-city-improvement/CityImprovementRegistry';
+import { COURTHOUSE_RULE } from '../../RuleIds';
 import YieldRule from '@civ-clone/core-city/Rules/Yield';
-export declare const COURTHOUSE_RULE =
-  'civ1-city-improvement:city/yield/courthouse';
+export { COURTHOUSE_RULE };
 export declare const COURTHOUSE_PRIORITY = 1500;
 /**
  * A Courthouse halves its city's corruption, rounding what's left down, before the trade is split, so the trade it
