@@ -19,13 +19,12 @@ exports.factories = [
     [CityImprovements_1.Factory, 2],
 ], exports.plants = [CityImprovements_1.PowerPlant, CityImprovements_1.HydroPlant, CityImprovements_1.NuclearPlant], exports.plantQuarters = 2;
 // As v474.05, each of these adds half of the running total, so a Bank adds half of what the Marketplace left. The
-//  Courthouse's half is of the corruption, which is counted as trade lost, so it halves it.
+//  Courthouse halves corruption before the trade is split (`Rules/City/yield`, civ-clone/web-renderer#1278).
 exports.runningTotalModifiers = [
     [CityImprovements_1.Marketplace, Yields_1.Gold, 0.5],
     [CityImprovements_1.Marketplace, Yields_1.Luxuries, 0.5],
     [CityImprovements_1.Bank, Yields_1.Gold, 0.5],
     [CityImprovements_1.Bank, Yields_1.Luxuries, 0.5],
-    [CityImprovements_1.Courthouse, Yields_1.Corruption, 0.5],
 ];
 // As v474.05, a Library and a University each add half of the city's base science, not of what the other added.
 exports.scienceModifiers = [
@@ -41,7 +40,7 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) 
             type: 'yield_percent',
             subject: Improvement,
             yield: YieldType,
-            value: YieldType === Yields_1.Corruption ? -multiplier : multiplier,
+            value: multiplier,
             of: 'total',
         }))),
         ...exports.scienceModifiers.map(([Improvement, multiplier]) => new YieldModifier_1.default(new Low_1.default(), new Criterion_1.default((city) => has(city, Improvement)), new Effect_1.default((city, yields, base) => new Yields_1.Research(Math.floor((0, reduceYields_1.reduceYield)(base, Yields_1.Research) * multiplier), Improvement.name)), new Description_1.default({

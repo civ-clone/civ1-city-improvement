@@ -16,6 +16,8 @@ import grow from '../Rules/City/grow';
 import pollution from '../Rules/City/pollution';
 import pollutionDivisor from '../Rules/City/pollution-divisor';
 import unitCreated from '../Rules/Unit/created';
+import { Corruption } from '../Yields';
+import courthouse from '../Rules/City/yield';
 import yieldModifier from '../Rules/City/yield-modifier';
 
 // What the rules say they do, for the Civilopedia (civ-clone/web-renderer#1196), checked against what they do.
@@ -65,8 +67,30 @@ describe('descriptions', (): void => {
 
       expect(rule.validate(city, total, base)).to.true;
       expect(result).to.instanceOf(YieldType);
-      // The share added, sign and all: the Courthouse's −50% adds back half the corruption, counted below 0.
+      // The share added.
       expect(result.value() / of).to.equal(description.value);
+    });
+  });
+
+  it('the Courthouse takes off the share of the corruption it says it does, leaving what v474.05 leaves', (): void => {
+    const [[rule, description]] = described(
+      courthouse(registryOf(CityImprovements.Courthouse))
+    );
+
+    expect(description.type).to.equal('yield_percent');
+    expect(description.yield).to.equal(Corruption);
+
+    [80, 11].forEach((lost: number): void => {
+      const yields = [new Corruption(lost)],
+        result = rule.process(city, yields) as Yield;
+
+      expect(rule.validate(city, yields)).to.true;
+      expect(result).to.instanceOf(Corruption);
+      // Corruption is counted below 0: the −50% gives back half, and what's left is rounded down, as `city_leak /= 2`.
+      expect(-lost + result.value()).to.equal(-Math.floor(lost / 2));
+      if (lost % 2 === 0) {
+        expect(result.value() / -lost).to.equal(description.value);
+      }
     });
   });
 

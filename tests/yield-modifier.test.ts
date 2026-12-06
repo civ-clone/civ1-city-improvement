@@ -39,6 +39,7 @@ import YieldRule from '@civ-clone/core-city/Rules/Yield';
 import cityCost from '../Rules/City/cost';
 import cityYield from '@civ-clone/civ1-city/Rules/City/yield';
 import cityYieldModifier from '../Rules/City/yield-modifier';
+import courthouse from '../Rules/City/yield';
 import { expect } from 'chai';
 import { reduceYield } from '@civ-clone/core-yield/lib/reduceYields';
 import setUpCity from '@civ-clone/civ1-city/tests/lib/setUpCity';
@@ -56,6 +57,7 @@ describe('city:yield', (): void => {
     new YieldRule(new Priority(0), new Effect(() => new Trade(8))),
     ...cityCost(cityImprovementRegistry, playerResearchRegistry),
     ...cityYield(cityImprovementRegistry, playerGovernmentRegistry),
+    ...courthouse(cityImprovementRegistry),
     ...cityYieldModifier(cityImprovementRegistry)
   );
 
@@ -231,4 +233,63 @@ describe('city:yield', (): void => {
         expect(actualCity3Corruption).equal(-city3Corruption);
       })
   );
+
+  // civ-clone/web-renderer#1278: the trade a Courthouse saves is split into luxuries, taxes and science, as v474.05
+  //  halves the corruption before the split (civd `CITYMGT.C` ~860).
+  it('should halve corruption before the trade is split', async (): Promise<void> => {
+    const ruleRegistry = new RuleRegistry(),
+      cityImprovementRegistry = new CityImprovementRegistry(),
+      playerGovernmentRegistry = new PlayerGovernmentRegistry(),
+      playerWorldRegistry = new PlayerWorldRegistry();
+
+    ruleRegistry.register(
+      new YieldRule(new Priority(0), new Effect(() => new Trade(20))),
+      ...cityYield(cityImprovementRegistry, playerGovernmentRegistry),
+      ...courthouse(cityImprovementRegistry),
+      // A stand-in for civ1-trade-rate's split, at `Normal` as it is: all the trade there is, as taxes.
+      new YieldRule(
+        new Effect(
+          (city, yields: Yield[]): Yield =>
+            new Gold(reduceYield(yields, Trade), 'split')
+        )
+      ),
+      ...cityYieldModifier(cityImprovementRegistry)
+    );
+
+    const world = await generateWorld(
+        generateGenerator(50, 50, Grassland),
+        ruleRegistry
+      ),
+      capital = await setUpCity({
+        playerWorldRegistry,
+        ruleRegistry,
+        tile: world.get(2, 2),
+        world,
+      }),
+      city = await setUpCity({
+        player: capital.player(),
+        playerWorldRegistry,
+        ruleRegistry,
+        tile: world.get(22, 2),
+        world,
+      }),
+      playerGovernment = new PlayerGovernment(capital.player());
+
+    playerGovernmentRegistry.register(playerGovernment);
+    playerGovernment.set(new Despotism());
+    cityImprovementRegistry.register(new Palace(capital, ruleRegistry));
+
+    const before = city.yields();
+
+    cityImprovementRegistry.register(new Courthouse(city, ruleRegistry));
+
+    const after = city.yields();
+
+    // 20 trade 20 away under Despotism: 20 × 20 × 3 / 120 = 10 lost, halved to 5.
+    expect(reduceYield(before, Corruption)).equal(-10);
+    expect(reduceYield(after, Corruption)).equal(-5);
+    // What's split is the trade after corruption, with the Courthouse's half back in it.
+    expect(reduceYield(before, Gold)).equal(10);
+    expect(reduceYield(after, Gold)).equal(15);
+  });
 });

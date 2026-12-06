@@ -14,6 +14,7 @@ const meltdown_1 = require("./Rules/City/meltdown");
 const pollution_1 = require("./Rules/City/pollution");
 const pollution_divisor_1 = require("./Rules/City/pollution-divisor");
 const created_2 = require("./Rules/CityImprovement/created");
+const yield_1 = require("./Rules/City/yield");
 const yield_modifier_1 = require("./Rules/City/yield-modifier");
 const research_complete_1 = require("./Rules/Player/research-complete");
 const created_3 = require("./Rules/Unit/created");
@@ -37,7 +38,7 @@ const register = (game) => {
         randomNumberGenerator: game.rng,
         ruleRegistry: game.rules,
         tileImprovementRegistry: game.tileImprovements,
-    }), ...(0, pollution_divisor_1.default)(game.cityImprovements), ...(0, created_2.default)(game.cityImprovements, game.engine), ...(0, yield_modifier_1.default)(game.cityImprovements), ...(0, research_complete_1.default)(game.cityImprovements, game.cities, game.engine), ...(0, created_3.default)(game.cityImprovements, game.unitImprovements));
+    }), ...(0, pollution_divisor_1.default)(game.cityImprovements), ...(0, created_2.default)(game.cityImprovements, game.engine), ...(0, yield_1.default)(game.cityImprovements), ...(0, yield_modifier_1.default)(game.cityImprovements), ...(0, research_complete_1.default)(game.cityImprovements, game.cities, game.engine), ...(0, created_3.default)(game.cityImprovements, game.unitImprovements));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes
