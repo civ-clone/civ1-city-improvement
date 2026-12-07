@@ -149,19 +149,21 @@ describe('city:yield', (): void => {
 
   (
     [
+      // 8 trade in each city, 21 squares from the capital (30 for the last, 32 with no capital): trade × distance × 3 /
+      //  (`civ_gov` × 20 + 80), rounded down, as civ1-city works it out since civ-clone/civ1-city#42.
       [Anarchy, 0, 6, 3, 8, true],
       [Communism, 1, 1, 0, 1, true],
       [Democracy, 0, 0, 0, 0, true],
-      [Despotism, 0, 4, 2, 6, true],
-      [Monarchy, 0, 3, 1, 4, true],
-      [Republic, 0, 2, 1, 3, true],
+      [Despotism, 0, 5, 2, 7, true],
+      [Monarchy, 0, 4, 2, 6, true],
+      [Republic, 0, 3, 1, 4, true],
 
       [Anarchy, 8, 8, 4, 8, false],
       [Communism, 1, 1, 0, 1, false],
       [Democracy, 0, 0, 0, 0, false],
-      [Despotism, 6, 6, 3, 6, false],
-      [Monarchy, 4, 4, 2, 4, false],
-      [Republic, 3, 3, 1, 3, false],
+      [Despotism, 7, 7, 3, 7, false],
+      [Monarchy, 6, 6, 3, 6, false],
+      [Republic, 4, 4, 2, 4, false],
     ] as [typeof Government, number, number, number, number, boolean][]
   ).forEach(
     ([
@@ -285,11 +287,11 @@ describe('city:yield', (): void => {
 
     const after = city.yields();
 
-    // 20 trade 20 away under Despotism: 20 × 20 × 3 / 120 = 10 lost, halved to 5.
-    expect(reduceYield(before, Corruption)).equal(-10);
-    expect(reduceYield(after, Corruption)).equal(-5);
+    // 20 trade 20 away under Despotism: 20 × 20 × 3 / 100 = 12 lost, halved to 6.
+    expect(reduceYield(before, Corruption)).equal(-12);
+    expect(reduceYield(after, Corruption)).equal(-6);
     // What's split is the trade after corruption, with the Courthouse's half back in it.
-    expect(reduceYield(before, Gold)).equal(10);
-    expect(reduceYield(after, Gold)).equal(15);
+    expect(reduceYield(before, Gold)).equal(8);
+    expect(reduceYield(after, Gold)).equal(14);
   });
 });
