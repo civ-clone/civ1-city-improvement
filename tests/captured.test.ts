@@ -20,6 +20,7 @@ import {
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import CityImprovementRegistry from '@civ-clone/core-city-improvement/CityImprovementRegistry';
 import { InciteRevolt } from '@civ-clone/civ1-unit/Actions';
+import { Revolt } from '@civ-clone/civ1-unit/lib/revolt';
 import Player from '@civ-clone/core-player/Player';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Wonder from '@civ-clone/core-wonder/Wonder';
@@ -92,6 +93,17 @@ describe('city:captured: improvements lost', (): void => {
       Object.create(InciteRevolt.prototype),
       [0]
     );
+
+    expect(kept).eql(
+      [...BUILDING_BITS, TestWonder].filter(
+        (Type: typeof CityImprovement) => !ALWAYS_LOST.includes(Type)
+      )
+    );
+    expect(rolls).eql([0]);
+  });
+
+  it('should lose the same to a city going over of its own accord, with no roll (civ-clone/web-renderer#123)', async (): Promise<void> => {
+    const { kept, rolls } = await capture(Object.create(Revolt.prototype), [0]);
 
     expect(kept).eql(
       [...BUILDING_BITS, TestWonder].filter(

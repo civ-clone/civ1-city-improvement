@@ -5,8 +5,8 @@ const CityImprovements_1 = require("../../CityImprovements");
 const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/CityImprovementRegistry");
 const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
-const Actions_1 = require("@civ-clone/civ1-unit/Actions");
 const core_random_1 = require("@civ-clone/core-random");
+const revolt_1 = require("@civ-clone/civ1-unit/lib/revolt");
 exports.CAPTURED_LOSSES_RULE = 'civ1-city-improvement:city/captured/lose-improvements';
 /**
  * Civ1's improvements in v474.05's order, each at its bit of a city's `buildings` (civd `GAME.C` `improvements[]`, the
@@ -56,7 +56,7 @@ exports.ALWAYS_LOST = [
  */
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, randomNumberGenerator = core_random_1.instance) => [
     new Captured_1.default(exports.CAPTURED_LOSSES_RULE, new Effect_1.default((capturedCity, capturingPlayer, player, cause) => {
-        const conquered = !(cause instanceof Actions_1.InciteRevolt), 
+        const conquered = !(0, revolt_1.isRevolt)(cause), 
         // 0 keeps the odd bits (`0xaaaa`), 1 the even ones (`0x5555`).
         shift = conquered ? Math.floor(randomNumberGenerator() * 2) : 0, bitOf = (improvement) => exports.BUILDING_BITS.findIndex((Type) => improvement.constructor === Type), kept = (bit) => bit < 16 && ((0xaaaa >> shift) & (1 << bit)) !== 0;
         cityImprovementRegistry
