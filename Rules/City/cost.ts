@@ -30,7 +30,18 @@ import {
   PlayerResearchRegistry,
   instance as playerResearchRegistryInstance,
 } from '@civ-clone/core-science/PlayerResearchRegistry';
+import {
+  ClientRegistry,
+  instance as clientRegistryInstance,
+} from '@civ-clone/core-client/ClientRegistry';
+import { Emperor, Prince } from '@civ-clone/civ1-difficulty/Difficulties';
+import {
+  GameDifficultyRegistry,
+  instance as gameDifficultyRegistryInstance,
+} from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import Advance from '@civ-clone/core-science/Advance';
+import isHuman from '@civ-clone/civ1-difficulty/isHuman';
+import { levelOf } from '@civ-clone/civ1-difficulty/level';
 import Player from '@civ-clone/core-player/Player';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
@@ -78,11 +89,34 @@ export const barracksMaintenance = [
   typeof Advance | null
 ][];
 
-// What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it.
+/**
+ * What the level adds to a Barracks' upkeep: 1 from Prince and 2 on Emperor, for a person's Barracks only. v474.05 charges
+ *  upkeep only to the human, and adds these to the Barracks' (civd `CITYMGT.C` ~1867–1880, civ-clone/web-renderer#174):
+ *
+ *      if (item_b == 1) {
+ *          if (cur_tier >= 2)
+ *              money[selected_owner]--;
+ *          if (cur_tier >= 4)
+ *              money[selected_owner]--;
+ *
+ *  With no level set, a game plays at King (`levelOf`), so a person's Barracks cost 1 more.
+ */
+export const barracksLevelUpkeep = (level: number, human: boolean): number =>
+  human ? (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0) : 0;
+
+/** What the level-dependent upkeep reads: the game's level, and its clients to tell a person from a computer player. */
+export interface UpkeepLevelDependencies {
+  clientRegistry: ClientRegistry;
+  gameDifficultyRegistry: GameDifficultyRegistry;
+}
+
+// What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it. Without
+//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out.
 export const upkeep = (
   CityImprovementType: typeof CityImprovement,
   player: Player,
-  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance
+  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
+  levelDependencies?: UpkeepLevelDependencies
 ): number => {
   const research = playerResearchRegistry.getByPlayer(player),
     [barracks] = barracksMaintenance.filter(
@@ -95,15 +129,57 @@ export const upkeep = (
       ([Type]): boolean => Type === CityImprovementType
     );
 
-  return barracks?.[2] ?? entry?.[2] ?? 0;
+  if (barracks !== undefined) {
+    return (
+      barracks[2] +
+      (levelDependencies === undefined
+        ? 0
+        : barracksLevelUpkeep(
+            levelOf(levelDependencies.gameDifficultyRegistry),
+            isHuman(player, levelDependencies.clientRegistry)
+          ))
+    );
+  }
+
+  return entry?.[2] ?? 0;
 };
+
+/**
+ * A Barracks' upkeep lines, one for each stage of `barracksMaintenance` at each band of levels: below Prince, from
+ *  Prince to King, and on Emperor.
+ */
+const barracksUpkeepLines = (
+  cost: number,
+  RequiredAdvance: typeof Advance | null,
+  ObsoletingAdvance: typeof Advance | null
+) =>
+  (
+    [
+      [0, undefined, Prince],
+      [2, Prince, Emperor],
+      [4, Emperor, undefined],
+    ] as const
+  ).map(([level, AtLeast, Below]) => ({
+    type: 'upkeep',
+    subject: Barracks,
+    yield: CityImprovementMaintenanceGold,
+    value: cost + barracksLevelUpkeep(level, true),
+    from: RequiredAdvance,
+    until: ObsoletingAdvance,
+    atLeast: AtLeast,
+    below: Below,
+  }));
 
 export const getRules: (
   cityImprovementRegistry?: CityImprovementRegistry,
-  playerResearchRegistry?: PlayerResearchRegistry
+  playerResearchRegistry?: PlayerResearchRegistry,
+  gameDifficultyRegistry?: GameDifficultyRegistry,
+  clientRegistry?: ClientRegistry
 ) => Cost[] = (
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
-  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance
+  playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
+  gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
+  clientRegistry: ClientRegistry = clientRegistryInstance
 ): Cost[] => [
   ...maintenance.map(
     ([CityImprovementType, YieldType, cost]): Cost =>
@@ -174,16 +250,18 @@ export const getRules: (
                 cityImprovement instanceof CityImprovementType
             );
 
-          return new YieldType(cost, cityImprovement) as Yield;
+          return new YieldType(
+            cost +
+              barracksLevelUpkeep(
+                levelOf(gameDifficultyRegistry),
+                isHuman(city.player(), clientRegistry)
+              ),
+            cityImprovement
+          ) as Yield;
         }),
-        new Description({
-          type: 'upkeep',
-          subject: CityImprovementType,
-          yield: YieldType,
-          value: cost,
-          from: RequiredAdvance,
-          until: ObsoletingAdvance,
-        })
+        new Description(
+          ...barracksUpkeepLines(cost, RequiredAdvance, ObsoletingAdvance)
+        )
       )
   ),
 ];

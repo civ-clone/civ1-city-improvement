@@ -7,6 +7,8 @@ import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import BuildPriority from '@civ-clone/core-city-build/Rules/BuildPriority';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
+import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 export interface CityNeeds {
   city: City;
   corruption: number;
@@ -37,6 +39,8 @@ export declare const getRules: (
   interactionRegistry?: InteractionRegistry,
   playerResearchRegistry?: PlayerResearchRegistry,
   cityRegistry?: CityRegistry,
-  unitRegistry?: UnitRegistry
+  unitRegistry?: UnitRegistry,
+  gameDifficultyRegistry?: GameDifficultyRegistry,
+  clientRegistry?: ClientRegistry
 ) => BuildPriority[];
 export default getRules;

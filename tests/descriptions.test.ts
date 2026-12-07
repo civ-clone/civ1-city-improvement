@@ -100,6 +100,12 @@ describe('descriptions', (): void => {
     cases.forEach(([rule, description]): void => {
       expect(description.type).to.equal('upkeep');
 
+      // A Barracks' lines for Prince and above say what a person pays there (`tests/barracksUpkeep`): checked
+      //  here is the line a computer player, or a person below Prince, pays.
+      if (description.atLeast !== undefined) {
+        return;
+      }
+
       const [ruled] = cost(registryOf(description.subject as Class)).filter(
           (other: Rule) =>
             other.descriptions()[0].subject === description.subject &&
@@ -110,7 +116,10 @@ describe('descriptions', (): void => {
       // Upkeep is gold lost, so it is counted below 0.
       expect(result.value()).to.equal(-(description.value as number));
       expect(result).to.instanceOf(description.yield as typeof Yield);
-      expect(rule.descriptions()).to.have.length(1);
+      // One line, or a Barracks' three, one for each band of levels.
+      expect(rule.descriptions()).to.have.length(
+        description.subject === CityImprovements.Barracks ? 3 : 1
+      );
     });
   });
 
