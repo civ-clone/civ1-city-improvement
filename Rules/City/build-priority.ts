@@ -63,6 +63,14 @@ import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
+import {
+  ClientRegistry,
+  instance as clientRegistryInstance,
+} from '@civ-clone/core-client/ClientRegistry';
+import {
+  GameDifficultyRegistry,
+  instance as gameDifficultyRegistryInstance,
+} from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import { upkeep } from './cost';
 
 // What a city needs, as its yields and size show now. Worked out once for each item the city is ranking, so kept small.
@@ -204,14 +212,18 @@ export const getRules: (
   interactionRegistry?: InteractionRegistry,
   playerResearchRegistry?: PlayerResearchRegistry,
   cityRegistry?: CityRegistry,
-  unitRegistry?: UnitRegistry
+  unitRegistry?: UnitRegistry,
+  gameDifficultyRegistry?: GameDifficultyRegistry,
+  clientRegistry?: ClientRegistry
 ) => BuildPriority[] = (
   cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance,
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
   interactionRegistry: InteractionRegistry = interactionRegistryInstance,
   playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
   cityRegistry: CityRegistry = cityRegistryInstance,
-  unitRegistry: UnitRegistry = unitRegistryInstance
+  unitRegistry: UnitRegistry = unitRegistryInstance,
+  gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
+  clientRegistry: ClientRegistry = clientRegistryInstance
 ): BuildPriority[] => {
   const cityNeeds = (city: City, yields: Yield[]): CityNeeds => ({
       city,
@@ -231,7 +243,10 @@ export const getRules: (
       (1 + Math.max(0, gold)) /
       (1 +
         Math.max(0, gold) +
-        upkeep(Item, city.player(), playerResearchRegistry)),
+        upkeep(Item, city.player(), playerResearchRegistry, {
+          clientRegistry,
+          gameDifficultyRegistry,
+        })),
     hasFactory = (city: City): boolean =>
       cityImprovementRegistry
         .getByCity(city)

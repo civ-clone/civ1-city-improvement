@@ -1,10 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getRules = exports.upkeep = exports.barracksMaintenance = exports.maintenance = void 0;
+exports.getRules = exports.upkeep = exports.barracksLevelUpkeep = exports.barracksMaintenance = exports.maintenance = void 0;
 const CityImprovements_1 = require("../../CityImprovements");
 const Advances_1 = require("@civ-clone/civ1-science/Advances");
 const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/CityImprovementRegistry");
 const PlayerResearchRegistry_1 = require("@civ-clone/core-science/PlayerResearchRegistry");
+const ClientRegistry_1 = require("@civ-clone/core-client/ClientRegistry");
+const Difficulties_1 = require("@civ-clone/civ1-difficulty/Difficulties");
+const GameDifficultyRegistry_1 = require("@civ-clone/core-difficulty/GameDifficultyRegistry");
+const isHuman_1 = require("@civ-clone/civ1-difficulty/isHuman");
+const level_1 = require("@civ-clone/civ1-difficulty/level");
 const Yields_1 = require("../../Yields");
 const Cost_1 = require("@civ-clone/core-city/Rules/Cost");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
@@ -39,16 +44,55 @@ exports.barracksMaintenance = [
     [CityImprovements_1.Barracks, Yields_1.CityImprovementMaintenanceGold, 1, Advances_1.Gunpowder, Advances_1.Combustion],
     [CityImprovements_1.Barracks, Yields_1.CityImprovementMaintenanceGold, 2, Advances_1.Combustion, null],
 ];
-// What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it.
-const upkeep = (CityImprovementType, player, playerResearchRegistry = PlayerResearchRegistry_1.instance) => {
-    var _a, _b;
+/**
+ * What the level adds to a Barracks' upkeep: 1 from Prince and 2 on Emperor, for a person's Barracks only. v474.05 charges
+ *  upkeep only to the human, and adds these to the Barracks' (civd `CITYMGT.C` ~1867–1880, civ-clone/web-renderer#174):
+ *
+ *      if (item_b == 1) {
+ *          if (cur_tier >= 2)
+ *              money[selected_owner]--;
+ *          if (cur_tier >= 4)
+ *              money[selected_owner]--;
+ *
+ *  With no level set, a game plays at King (`levelOf`), so a person's Barracks cost 1 more.
+ */
+const barracksLevelUpkeep = (level, human) => human ? (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0) : 0;
+exports.barracksLevelUpkeep = barracksLevelUpkeep;
+// What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it. Without
+//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out.
+const upkeep = (CityImprovementType, player, playerResearchRegistry = PlayerResearchRegistry_1.instance, levelDependencies) => {
+    var _a;
     const research = playerResearchRegistry.getByPlayer(player), [barracks] = exports.barracksMaintenance.filter(([Type, , , RequiredAdvance, ObsoletingAdvance]) => Type === CityImprovementType &&
         (RequiredAdvance === null || research.completed(RequiredAdvance)) &&
         (ObsoletingAdvance === null || !research.completed(ObsoletingAdvance))), [entry] = exports.maintenance.filter(([Type]) => Type === CityImprovementType);
-    return (_b = (_a = barracks === null || barracks === void 0 ? void 0 : barracks[2]) !== null && _a !== void 0 ? _a : entry === null || entry === void 0 ? void 0 : entry[2]) !== null && _b !== void 0 ? _b : 0;
+    if (barracks !== undefined) {
+        return (barracks[2] +
+            (levelDependencies === undefined
+                ? 0
+                : (0, exports.barracksLevelUpkeep)((0, level_1.levelOf)(levelDependencies.gameDifficultyRegistry), (0, isHuman_1.default)(player, levelDependencies.clientRegistry))));
+    }
+    return (_a = entry === null || entry === void 0 ? void 0 : entry[2]) !== null && _a !== void 0 ? _a : 0;
 };
 exports.upkeep = upkeep;
-const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance) => [
+/**
+ * A Barracks' upkeep lines, one for each stage of `barracksMaintenance` at each band of levels: below Prince, from
+ *  Prince to King, and on Emperor.
+ */
+const barracksUpkeepLines = (cost, RequiredAdvance, ObsoletingAdvance) => [
+    [0, undefined, Difficulties_1.Prince],
+    [2, Difficulties_1.Prince, Difficulties_1.Emperor],
+    [4, Difficulties_1.Emperor, undefined],
+].map(([level, AtLeast, Below]) => ({
+    type: 'upkeep',
+    subject: CityImprovements_1.Barracks,
+    yield: Yields_1.CityImprovementMaintenanceGold,
+    value: cost + (0, exports.barracksLevelUpkeep)(level, true),
+    from: RequiredAdvance,
+    until: ObsoletingAdvance,
+    atLeast: AtLeast,
+    below: Below,
+}));
+const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance) => [
     ...exports.maintenance.map(([CityImprovementType, YieldType, cost]) => new Cost_1.default(new Criterion_1.default((city) => cityImprovementRegistry
         .getByCity(city)
         .some((cityImprovement) => cityImprovement instanceof CityImprovementType)), new Effect_1.default((city) => {
@@ -74,15 +118,9 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, 
         const [cityImprovement] = cityImprovementRegistry
             .getByCity(city)
             .filter((cityImprovement) => cityImprovement instanceof CityImprovementType);
-        return new YieldType(cost, cityImprovement);
-    }), new Description_1.default({
-        type: 'upkeep',
-        subject: CityImprovementType,
-        yield: YieldType,
-        value: cost,
-        from: RequiredAdvance,
-        until: ObsoletingAdvance,
-    }))),
+        return new YieldType(cost +
+            (0, exports.barracksLevelUpkeep)((0, level_1.levelOf)(gameDifficultyRegistry), (0, isHuman_1.default)(city.player(), clientRegistry)), cityImprovement);
+    }), new Description_1.default(...barracksUpkeepLines(cost, RequiredAdvance, ObsoletingAdvance)))),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

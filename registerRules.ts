@@ -43,9 +43,16 @@ export const register = (game: Game): void => {
       game.interactions,
       game.playerResearch,
       game.cities,
-      game.units
+      game.units,
+      game.difficulty,
+      game.clients
     ),
-    ...cityCost(game.cityImprovements, game.playerResearch),
+    ...cityCost(
+      game.cityImprovements,
+      game.playerResearch,
+      game.difficulty,
+      game.clients
+    ),
     ...cityCreated(game.cities, game.cityImprovements, game.rules),
     ...cityDestroyed(game.cityImprovements),
     ...cityGrow(game.cityImprovements),

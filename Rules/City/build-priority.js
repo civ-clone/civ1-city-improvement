@@ -13,6 +13,8 @@ const BuildPriority_1 = require("@civ-clone/core-city-build/Rules/BuildPriority"
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const Peace_1 = require("@civ-clone/base-diplomacy-declaration-peace/Peace");
+const ClientRegistry_1 = require("@civ-clone/core-client/ClientRegistry");
+const GameDifficultyRegistry_1 = require("@civ-clone/core-difficulty/GameDifficultyRegistry");
 const cost_1 = require("./cost");
 const total = (yields, YieldType) => yields
     .filter((cityYield) => cityYield instanceof YieldType)
@@ -106,7 +108,7 @@ const isThreatened = (city, cityRegistry = CityRegistry_1.instance, interactionR
     });
 };
 exports.isThreatened = isThreatened;
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, interactionRegistry = InteractionRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, cityRegistry = CityRegistry_1.instance, unitRegistry = UnitRegistry_1.instance) => {
+const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, interactionRegistry = InteractionRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, cityRegistry = CityRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance) => {
     const cityNeeds = (city, yields) => ({
         city,
         // Corruption yields are negative: what the city loses.
@@ -124,7 +126,10 @@ const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprov
     affordable = (Item, city, gold) => (1 + Math.max(0, gold)) /
         (1 +
             Math.max(0, gold) +
-            (0, cost_1.upkeep)(Item, city.player(), playerResearchRegistry)), hasFactory = (city) => cityImprovementRegistry
+            (0, cost_1.upkeep)(Item, city.player(), playerResearchRegistry, {
+                clientRegistry,
+                gameDifficultyRegistry,
+            })), hasFactory = (city) => cityImprovementRegistry
         .getByCity(city)
         .some((improvement) => improvement instanceof CityImprovements_1.Factory ||
         improvement instanceof CityImprovements_1.ManufacturingPlant), isItem = (Item) => (cityBuild, BuildItem) => BuildItem === Item;
