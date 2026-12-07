@@ -110,7 +110,26 @@ describe('city:cost Barracks by level', (): void => {
     })
   );
 
-  it('adds nothing for the level when `upkeep` is asked without it', (): void => {
+  it('adds nothing for the level when `upkeep` is asked without it', async (): Promise<void> => {
+    const playerResearchRegistry = new PlayerResearchRegistry(),
+      gameDifficultyRegistry = new GameDifficultyRegistry(),
+      clientRegistry = new ClientRegistry(),
+      city = await setUpCity({ ruleRegistry: new RuleRegistry() });
+
+    gameDifficultyRegistry.set(Emperor);
+    clientRegistry.register(new Client(city.player()));
+    playerResearchRegistry.register(new PlayerResearch(city.player()));
+
+    expect(upkeep(Barracks, city.player(), playerResearchRegistry)).to.equal(0);
+    expect(
+      upkeep(Barracks, city.player(), playerResearchRegistry, {
+        clientRegistry,
+        gameDifficultyRegistry,
+      })
+    ).to.equal(2);
+  });
+
+  it('gives the level part only to a person, from Prince', (): void => {
     expect(barracksLevelUpkeep(4, false)).to.equal(0);
     expect(barracksLevelUpkeep(1, true)).to.equal(0);
     expect(barracksLevelUpkeep(2, true)).to.equal(1);
