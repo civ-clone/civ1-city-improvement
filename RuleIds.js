@@ -10,7 +10,11 @@ exports.HYDRO_PLANT_SITE_RULE = 'civ1-city-improvement:city/build/hydro-plant-si
 exports.POLLUTION_RULE = 'civ1-city-improvement:city/process-yield/pollution';
 /** A city of the human's in civil disorder may have its Nuclear Plant melt down, as v474.05: no other city does. */
 exports.MELTDOWN_RULE = 'civ1-city-improvement:city/process-yield/meltdown';
-/** Only the human is charged upkeep for city improvements, as v474.05: a computer player's cost it nothing. */
+/**
+ * Only the human is charged upkeep for city improvements, as v474.05: a computer player's cost it nothing. A
+ * `PaysUpkeep` rule, and with none in force everyone is charged (`lib/paysUpkeep`), so don't supersede it without
+ * putting another in its place.
+ */
 exports.PERSON_PAYS_UPKEEP_RULE = 'civ1-city-improvement:player/pays-upkeep/person';
 /** A Courthouse halves its city's corruption before the trade is split, as v474.05. */
 exports.COURTHOUSE_RULE = 'civ1-city-improvement:city/yield/courthouse';

@@ -14,7 +14,11 @@ export const POLLUTION_RULE =
 export const MELTDOWN_RULE =
   'civ1-city-improvement:city/process-yield/meltdown';
 
-/** Only the human is charged upkeep for city improvements, as v474.05: a computer player's cost it nothing. */
+/**
+ * Only the human is charged upkeep for city improvements, as v474.05: a computer player's cost it nothing. A
+ * `PaysUpkeep` rule, and with none in force everyone is charged (`lib/paysUpkeep`), so don't supersede it without
+ * putting another in its place.
+ */
 export const PERSON_PAYS_UPKEEP_RULE =
   'civ1-city-improvement:player/pays-upkeep/person';
 

@@ -7,15 +7,16 @@ import Player from '@civ-clone/core-player/Player';
 
 /**
  * Whether `player` is charged upkeep for its cities' improvements: some `PaysUpkeep` rule says so. Where no such rule
- *  is in force, every player is, as before there were any.
+ *  is in force, every player is, as before there were any: a rule set that takes a rule's place has to put another in
+ *  it, or switching the last one off charges everyone.
  */
 export const paysUpkeep = (
   player: Player,
   ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): boolean => {
-  const rules = ruleRegistry
-    .get(PaysUpkeep)
-    .filter((rule): boolean => rule.enabled());
+  // Only the rules switched on, which is what `get` gives (core-rule 0.1.11): asked for every improvement a city has,
+  //  each time its yields are worked out, so nothing is built here.
+  const rules = ruleRegistry.get(PaysUpkeep);
 
   return (
     rules.length === 0 ||
