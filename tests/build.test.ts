@@ -82,11 +82,13 @@ describe('city:build', (): void => {
     advanceRegistry = new AdvanceRegistry();
 
   ruleRegistry.register(
-    // `() => 0` grants each new player zero starting advances. Left to
-    // `Math.random`, the rule hands out up to three at random, and every
-    // `to.not.include` assertion below becomes a coin toss on whether the
-    // player happened to start with the advance the test is about to add.
-    ...added(advanceRegistry, playerResearchRegistry, ruleRegistry, () => 0),
+    // Only the rule that gives a player its research: with civ1-science's random starting advances, every
+    // `to.not.include` assertion below would be a coin toss on whether the player happened to start with the advance
+    // the test is about to add. Before civ-clone/web-renderer#1646 these rules included them, and a fourth argument
+    // fixed the draw; they are a rule set's to register now.
+    ...added(advanceRegistry, playerResearchRegistry, ruleRegistry).filter(
+      (rule) => rule.id() !== 'civ1-science:player/added/starting-advances'
+    ),
     ...build(cityImprovementRegistry, playerResearchRegistry),
     ...cityCreated(
       tileImprovementRegistry,
