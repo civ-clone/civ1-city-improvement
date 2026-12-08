@@ -8,7 +8,9 @@ const PlayerResearchRegistry_1 = require("@civ-clone/core-science/PlayerResearch
 const ClientRegistry_1 = require("@civ-clone/core-client/ClientRegistry");
 const Difficulties_1 = require("@civ-clone/civ1-difficulty/Difficulties");
 const GameDifficultyRegistry_1 = require("@civ-clone/core-difficulty/GameDifficultyRegistry");
+const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const isHuman_1 = require("@civ-clone/civ1-difficulty/isHuman");
+const paysUpkeep_1 = require("../../lib/paysUpkeep");
 const level_1 = require("@civ-clone/civ1-difficulty/level");
 const Yields_1 = require("../../Yields");
 const Cost_1 = require("@civ-clone/core-city/Rules/Cost");
@@ -59,9 +61,14 @@ exports.barracksMaintenance = [
 const barracksLevelUpkeep = (level, human) => human ? (level >= 2 ? 1 : 0) + (level >= 4 ? 1 : 0) : 0;
 exports.barracksLevelUpkeep = barracksLevelUpkeep;
 // What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it. Without
-//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out.
+//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out; with its `ruleRegistry`, a
+//  player that isn't charged upkeep (`PaysUpkeep`) is told 0.
 const upkeep = (CityImprovementType, player, playerResearchRegistry = PlayerResearchRegistry_1.instance, levelDependencies) => {
     var _a;
+    if ((levelDependencies === null || levelDependencies === void 0 ? void 0 : levelDependencies.ruleRegistry) !== undefined &&
+        !(0, paysUpkeep_1.default)(player, levelDependencies.ruleRegistry)) {
+        return 0;
+    }
     const research = playerResearchRegistry.getByPlayer(player), [barracks] = exports.barracksMaintenance.filter(([Type, , , RequiredAdvance, ObsoletingAdvance]) => Type === CityImprovementType &&
         (RequiredAdvance === null || research.completed(RequiredAdvance)) &&
         (ObsoletingAdvance === null || !research.completed(ObsoletingAdvance))), [entry] = exports.maintenance.filter(([Type]) => Type === CityImprovementType);
@@ -92,10 +99,13 @@ const barracksUpkeepLines = (cost, RequiredAdvance, ObsoletingAdvance) => [
     atLeast: AtLeast,
     below: Below,
 }));
-const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance) => [
+const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) => [
     ...exports.maintenance.map(([CityImprovementType, YieldType, cost]) => new Cost_1.default(new Criterion_1.default((city) => cityImprovementRegistry
         .getByCity(city)
-        .some((cityImprovement) => cityImprovement instanceof CityImprovementType)), new Effect_1.default((city) => {
+        .some((cityImprovement) => cityImprovement instanceof CityImprovementType)), 
+    // Only a player that is charged upkeep (`PaysUpkeep`): as v474.05, a computer player's improvements cost it
+    //  nothing (civ-clone/web-renderer#1670).
+    new Criterion_1.default((city) => (0, paysUpkeep_1.default)(city.player(), ruleRegistry)), new Effect_1.default((city) => {
         const [cityImprovement] = cityImprovementRegistry
             .getByCity(city)
             .filter((cityImprovement) => cityImprovement instanceof CityImprovementType);
@@ -108,7 +118,10 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, 
     }))),
     ...exports.barracksMaintenance.map(([CityImprovementType, YieldType, cost, RequiredAdvance, ObsoletingAdvance,]) => new Cost_1.default(new Criterion_1.default((city) => cityImprovementRegistry
         .getByCity(city)
-        .some((cityImprovement) => cityImprovement instanceof CityImprovementType)), new Criterion_1.default((city) => RequiredAdvance === null ||
+        .some((cityImprovement) => cityImprovement instanceof CityImprovementType)), 
+    // Only a player that is charged upkeep (`PaysUpkeep`): as v474.05, a computer player's improvements cost it
+    //  nothing (civ-clone/web-renderer#1670).
+    new Criterion_1.default((city) => (0, paysUpkeep_1.default)(city.player(), ruleRegistry)), new Criterion_1.default((city) => RequiredAdvance === null ||
         playerResearchRegistry
             .getByPlayer(city.player())
             .completed(RequiredAdvance)), new Criterion_1.default((city) => ObsoletingAdvance === null ||

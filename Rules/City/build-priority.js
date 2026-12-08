@@ -108,7 +108,7 @@ const isThreatened = (city, cityRegistry = CityRegistry_1.instance, interactionR
     });
 };
 exports.isThreatened = isThreatened;
-const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, interactionRegistry = InteractionRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, cityRegistry = CityRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance) => {
+const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprovementRegistry = CityImprovementRegistry_1.instance, interactionRegistry = InteractionRegistry_1.instance, playerResearchRegistry = PlayerResearchRegistry_1.instance, cityRegistry = CityRegistry_1.instance, unitRegistry = UnitRegistry_1.instance, gameDifficultyRegistry = GameDifficultyRegistry_1.instance, clientRegistry = ClientRegistry_1.instance, ruleRegistry) => {
     const cityNeeds = (city, yields) => ({
         city,
         // Corruption yields are negative: what the city loses.
@@ -129,6 +129,7 @@ const getRules = (cityGrowthRegistry = CityGrowthRegistry_1.instance, cityImprov
             (0, cost_1.upkeep)(Item, city.player(), playerResearchRegistry, {
                 clientRegistry,
                 gameDifficultyRegistry,
+                ruleRegistry,
             })), hasFactory = (city) => cityImprovementRegistry
         .getByCity(city)
         .some((improvement) => improvement instanceof CityImprovements_1.Factory ||

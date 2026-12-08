@@ -3,6 +3,15 @@
 Contains the `Rule`s for dealing with `CityImprovement`s. This includes availability (controlled via discovered
 `Advance`s), `Cost` (including build cost and maintenance cost) and the effects as they are in Civ 1.
 
+## Upkeep
+
+As v474.05, only the human's improvements cost gold each turn: civd's `CITYMGT.C` charges upkeep inside
+`if (selected_owner == civnow)`, the person playing. Who is charged is a `PaysUpkeep` rule's to say (`lib/paysUpkeep`):
+anyone a rule in force says pays, pays, and with no such rule registered everyone does. This package registers
+`civ1-city-improvement:player/pays-upkeep/person`, `civ1-difficulty`'s `isHuman`. `civ1-enhanced` adds a rule charging
+everyone while its set is on (civ-clone/web-renderer#1670). The `Cost` rules give a player that isn't charged no
+maintenance yield, and `upkeep()` answers 0 for one, so a computer player's build priorities don't weigh it.
+
 ## Pollution
 
 As v474.05, only the human's cities roll for pollution (`civ1-city-improvement:city/process-yield/pollution`, through

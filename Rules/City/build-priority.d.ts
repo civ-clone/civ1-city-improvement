@@ -7,6 +7,7 @@ import { UnitRegistry } from '@civ-clone/core-unit/UnitRegistry';
 import BuildPriority from '@civ-clone/core-city-build/Rules/BuildPriority';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
+import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 export interface CityNeeds {
@@ -41,6 +42,7 @@ export declare const getRules: (
   cityRegistry?: CityRegistry,
   unitRegistry?: UnitRegistry,
   gameDifficultyRegistry?: GameDifficultyRegistry,
-  clientRegistry?: ClientRegistry
+  clientRegistry?: ClientRegistry,
+  ruleRegistry?: RuleRegistry
 ) => BuildPriority[];
 export default getRules;

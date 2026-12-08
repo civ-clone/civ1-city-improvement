@@ -3,6 +3,7 @@ import { PlayerResearchRegistry } from '@civ-clone/core-science/PlayerResearchRe
 import { ClientRegistry } from '@civ-clone/core-client/ClientRegistry';
 import { GameDifficultyRegistry } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import Advance from '@civ-clone/core-science/Advance';
+import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
 import Player from '@civ-clone/core-player/Player';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import { CityImprovementMaintenanceGold } from '../../Yields';
@@ -39,6 +40,7 @@ export declare const barracksLevelUpkeep: (
 export interface UpkeepLevelDependencies {
   clientRegistry: ClientRegistry;
   gameDifficultyRegistry: GameDifficultyRegistry;
+  ruleRegistry?: RuleRegistry;
 }
 export declare const upkeep: (
   CityImprovementType: typeof CityImprovement,
@@ -50,6 +52,7 @@ export declare const getRules: (
   cityImprovementRegistry?: CityImprovementRegistry,
   playerResearchRegistry?: PlayerResearchRegistry,
   gameDifficultyRegistry?: GameDifficultyRegistry,
-  clientRegistry?: ClientRegistry
+  clientRegistry?: ClientRegistry,
+  ruleRegistry?: RuleRegistry
 ) => Cost[];
 export default getRules;

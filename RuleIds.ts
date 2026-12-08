@@ -14,5 +14,9 @@ export const POLLUTION_RULE =
 export const MELTDOWN_RULE =
   'civ1-city-improvement:city/process-yield/meltdown';
 
+/** Only the human is charged upkeep for city improvements, as v474.05: a computer player's cost it nothing. */
+export const PERSON_PAYS_UPKEEP_RULE =
+  'civ1-city-improvement:player/pays-upkeep/person';
+
 /** A Courthouse halves its city's corruption before the trade is split, as v474.05. */
 export const COURTHOUSE_RULE = 'civ1-city-improvement:city/yield/courthouse';

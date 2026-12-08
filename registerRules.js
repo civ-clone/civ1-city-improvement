@@ -16,6 +16,7 @@ const pollution_divisor_1 = require("./Rules/City/pollution-divisor");
 const created_2 = require("./Rules/CityImprovement/created");
 const yield_1 = require("./Rules/City/yield");
 const yield_modifier_1 = require("./Rules/City/yield-modifier");
+const pays_upkeep_1 = require("./Rules/Player/pays-upkeep");
 const research_complete_1 = require("./Rules/Player/research-complete");
 const created_3 = require("./Rules/Unit/created");
 const core_game_1 = require("@civ-clone/core-game");
@@ -26,7 +27,7 @@ const register = (game) => {
     //  (civ-clone/web-renderer#37).
     game.requirements.add((0, build_1.deriveBuildRules)(game.cityImprovements, game.playerResearch), ...Requirements_1.buildRequirements);
     game.requirements.add(null, ...Requirements_1.describedRequirements);
-    game.rules.register((0, build_1.hydroPlantSiteRule)(), ...(0, build_cost_1.default)(), ...(0, captured_1.default)(game.cityImprovements, game.rng), ...(0, build_priority_1.default)(game.cityGrowth, game.cityImprovements, game.interactions, game.playerResearch, game.cities, game.units, game.difficulty, game.clients), ...(0, cost_1.default)(game.cityImprovements, game.playerResearch, game.difficulty, game.clients), ...(0, created_1.default)(game.cities, game.cityImprovements, game.rules), ...(0, destroyed_1.default)(game.cityImprovements), ...(0, grow_1.default)(game.cityImprovements), ...(0, pollution_1.default)(game.cities, game.cityImprovements, game.cityGrowth, game.playerResearch, game.tileImprovements, game.difficulty, game.rules, game.engine, game.rng, game.clients), 
+    game.rules.register((0, build_1.hydroPlantSiteRule)(), ...(0, build_cost_1.default)(), ...(0, captured_1.default)(game.cityImprovements, game.rng), ...(0, build_priority_1.default)(game.cityGrowth, game.cityImprovements, game.interactions, game.playerResearch, game.cities, game.units, game.difficulty, game.clients, game.rules), ...(0, cost_1.default)(game.cityImprovements, game.playerResearch, game.difficulty, game.clients, game.rules), ...(0, pays_upkeep_1.default)(game.clients), ...(0, created_1.default)(game.cities, game.cityImprovements, game.rules), ...(0, destroyed_1.default)(game.cityImprovements), ...(0, grow_1.default)(game.cityImprovements), ...(0, pollution_1.default)(game.cities, game.cityImprovements, game.cityGrowth, game.playerResearch, game.tileImprovements, game.difficulty, game.rules, game.engine, game.rng, game.clients), 
     // After the pollution roll, as v474.05, by its priority (civ-clone/web-renderer#1280).
     ...(0, meltdown_1.default)({
         cityGrowthRegistry: game.cityGrowth,
