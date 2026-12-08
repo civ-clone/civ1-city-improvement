@@ -20,7 +20,9 @@ export const paysUpkeep = (
 
   return (
     rules.length === 0 ||
-    rules.some((rule): boolean => rule.validate(player) && rule.process(player))
+    rules.some(
+      (rule): boolean => rule.validate(player) && rule.process(player) === true
+    )
   );
 };
 
