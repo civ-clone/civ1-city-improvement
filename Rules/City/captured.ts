@@ -29,9 +29,9 @@ import Captured from '@civ-clone/core-city/Rules/Captured';
 import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Effect from '@civ-clone/core-rule/Effect';
-import { InciteRevolt } from '@civ-clone/civ1-unit/Actions';
 import Player from '@civ-clone/core-player/Player';
 import { instance as rngInstance } from '@civ-clone/core-random';
+import { isRevolt } from '@civ-clone/civ1-unit/lib/revolt';
 
 export const CAPTURED_LOSSES_RULE =
   'civ1-city-improvement:city/captured/lose-improvements';
@@ -100,7 +100,7 @@ export const getRules: (
         player: Player,
         cause: unknown
       ): void => {
-        const conquered = !(cause instanceof InciteRevolt),
+        const conquered = !isRevolt(cause),
           // 0 keeps the odd bits (`0xaaaa`), 1 the even ones (`0x5555`).
           shift = conquered ? Math.floor(randomNumberGenerator() * 2) : 0,
           bitOf = (improvement: CityImprovement): number =>
