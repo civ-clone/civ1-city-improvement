@@ -56,7 +56,8 @@ describe('city:cost Barracks by level', (): void => {
         cityImprovementRegistry,
         playerResearchRegistry,
         gameDifficultyRegistry,
-        clientRegistry
+        clientRegistry,
+        ruleRegistry
       )
     );
 

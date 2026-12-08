@@ -17,6 +17,7 @@ import cityPollutionDivisor from './Rules/City/pollution-divisor';
 import cityImprovementCreated from './Rules/CityImprovement/created';
 import cityYield from './Rules/City/yield';
 import cityYieldModifier from './Rules/City/yield-modifier';
+import playerPaysUpkeep from './Rules/Player/pays-upkeep';
 import playerResearchComplete from './Rules/Player/research-complete';
 import unitCreated from './Rules/Unit/created';
 import { Game, defaultGame } from '@civ-clone/core-game';
@@ -45,14 +46,17 @@ export const register = (game: Game): void => {
       game.cities,
       game.units,
       game.difficulty,
-      game.clients
+      game.clients,
+      game.rules
     ),
     ...cityCost(
       game.cityImprovements,
       game.playerResearch,
       game.difficulty,
-      game.clients
+      game.clients,
+      game.rules
     ),
+    ...playerPaysUpkeep(game.clients),
     ...cityCreated(game.cities, game.cityImprovements, game.rules),
     ...cityDestroyed(game.cityImprovements),
     ...cityGrow(game.cityImprovements),

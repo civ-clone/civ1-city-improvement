@@ -40,7 +40,14 @@ describe('city:cost', (): void => {
     playerResearchRegistry = new PlayerResearchRegistry();
 
   ruleRegistry.register(
-    ...cityCost(cityImprovementRegistry, playerResearchRegistry)
+    // Its own registry says who pays (`PaysUpkeep`): with no such rule, everyone.
+    ...cityCost(
+      cityImprovementRegistry,
+      playerResearchRegistry,
+      undefined,
+      undefined,
+      ruleRegistry
+    )
   );
 
   (

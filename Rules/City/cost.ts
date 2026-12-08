@@ -40,7 +40,12 @@ import {
   instance as gameDifficultyRegistryInstance,
 } from '@civ-clone/core-difficulty/GameDifficultyRegistry';
 import Advance from '@civ-clone/core-science/Advance';
+import {
+  RuleRegistry,
+  instance as ruleRegistryInstance,
+} from '@civ-clone/core-rule/RuleRegistry';
 import isHuman from '@civ-clone/civ1-difficulty/isHuman';
+import paysUpkeep from '../../lib/paysUpkeep';
 import { levelOf } from '@civ-clone/civ1-difficulty/level';
 import Player from '@civ-clone/core-player/Player';
 import City from '@civ-clone/core-city/City';
@@ -108,16 +113,25 @@ export const barracksLevelUpkeep = (level: number, human: boolean): number =>
 export interface UpkeepLevelDependencies {
   clientRegistry: ClientRegistry;
   gameDifficultyRegistry: GameDifficultyRegistry;
+  ruleRegistry?: RuleRegistry;
 }
 
 // What `CityImprovementType` would cost `player` to keep each turn, as the rules below would charge it. Without
-//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out.
+//  `levelDependencies`, the Barracks' level part (`barracksLevelUpkeep`) is left out; with its `ruleRegistry`, a
+//  player that isn't charged upkeep (`PaysUpkeep`) is told 0.
 export const upkeep = (
   CityImprovementType: typeof CityImprovement,
   player: Player,
   playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
   levelDependencies?: UpkeepLevelDependencies
 ): number => {
+  if (
+    levelDependencies?.ruleRegistry !== undefined &&
+    !paysUpkeep(player, levelDependencies.ruleRegistry)
+  ) {
+    return 0;
+  }
+
   const research = playerResearchRegistry.getByPlayer(player),
     [barracks] = barracksMaintenance.filter(
       ([Type, , , RequiredAdvance, ObsoletingAdvance]): boolean =>
@@ -174,12 +188,14 @@ export const getRules: (
   cityImprovementRegistry?: CityImprovementRegistry,
   playerResearchRegistry?: PlayerResearchRegistry,
   gameDifficultyRegistry?: GameDifficultyRegistry,
-  clientRegistry?: ClientRegistry
+  clientRegistry?: ClientRegistry,
+  ruleRegistry?: RuleRegistry
 ) => Cost[] = (
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
   playerResearchRegistry: PlayerResearchRegistry = playerResearchRegistryInstance,
   gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
-  clientRegistry: ClientRegistry = clientRegistryInstance
+  clientRegistry: ClientRegistry = clientRegistryInstance,
+  ruleRegistry: RuleRegistry = ruleRegistryInstance
 ): Cost[] => [
   ...maintenance.map(
     ([CityImprovementType, YieldType, cost]): Cost =>
@@ -191,6 +207,11 @@ export const getRules: (
               (cityImprovement: CityImprovement): boolean =>
                 cityImprovement instanceof CityImprovementType
             )
+        ),
+        // Only a player that is charged upkeep (`PaysUpkeep`): as v474.05, a computer player's improvements cost it
+        //  nothing (civ-clone/web-renderer#1670).
+        new Criterion((city: City): boolean =>
+          paysUpkeep(city.player(), ruleRegistry)
         ),
         new Effect((city: City): Yield => {
           const [cityImprovement] = cityImprovementRegistry
@@ -227,6 +248,11 @@ export const getRules: (
               (cityImprovement: CityImprovement): boolean =>
                 cityImprovement instanceof CityImprovementType
             )
+        ),
+        // Only a player that is charged upkeep (`PaysUpkeep`): as v474.05, a computer player's improvements cost it
+        //  nothing (civ-clone/web-renderer#1670).
+        new Criterion((city: City): boolean =>
+          paysUpkeep(city.player(), ruleRegistry)
         ),
         new Criterion(
           (city: City): boolean =>

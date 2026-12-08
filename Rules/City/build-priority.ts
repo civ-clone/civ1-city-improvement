@@ -62,6 +62,7 @@ import Peace from '@civ-clone/base-diplomacy-declaration-peace/Peace';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
+import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Yield from '@civ-clone/core-yield/Yield';
 import {
   ClientRegistry,
@@ -214,7 +215,8 @@ export const getRules: (
   cityRegistry?: CityRegistry,
   unitRegistry?: UnitRegistry,
   gameDifficultyRegistry?: GameDifficultyRegistry,
-  clientRegistry?: ClientRegistry
+  clientRegistry?: ClientRegistry,
+  ruleRegistry?: RuleRegistry
 ) => BuildPriority[] = (
   cityGrowthRegistry: CityGrowthRegistry = cityGrowthRegistryInstance,
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance,
@@ -223,7 +225,8 @@ export const getRules: (
   cityRegistry: CityRegistry = cityRegistryInstance,
   unitRegistry: UnitRegistry = unitRegistryInstance,
   gameDifficultyRegistry: GameDifficultyRegistry = gameDifficultyRegistryInstance,
-  clientRegistry: ClientRegistry = clientRegistryInstance
+  clientRegistry: ClientRegistry = clientRegistryInstance,
+  ruleRegistry?: RuleRegistry
 ): BuildPriority[] => {
   const cityNeeds = (city: City, yields: Yield[]): CityNeeds => ({
       city,
@@ -246,6 +249,7 @@ export const getRules: (
         upkeep(Item, city.player(), playerResearchRegistry, {
           clientRegistry,
           gameDifficultyRegistry,
+          ruleRegistry,
         })),
     hasFactory = (city: City): boolean =>
       cityImprovementRegistry
