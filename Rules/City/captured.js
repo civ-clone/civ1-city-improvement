@@ -6,6 +6,7 @@ const CityImprovementRegistry_1 = require("@civ-clone/core-city-improvement/City
 const Captured_1 = require("@civ-clone/core-city/Rules/Captured");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const core_random_1 = require("@civ-clone/core-random");
+const capitalChanged_1 = require("@civ-clone/base-city-improvement-rules/lib/capitalChanged");
 const revolt_1 = require("@civ-clone/civ1-unit/lib/revolt");
 exports.CAPTURED_LOSSES_RULE = 'civ1-city-improvement:city/captured/lose-improvements';
 /**
@@ -59,7 +60,9 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, 
         const conquered = !(0, revolt_1.isRevolt)(cause), 
         // 0 keeps the odd bits (`0xaaaa`), 1 the even ones (`0x5555`).
         shift = conquered ? Math.floor(randomNumberGenerator() * 2) : 0, bitOf = (improvement) => exports.BUILDING_BITS.findIndex((Type) => improvement.constructor === Type), kept = (bit) => bit < 16 && ((0xaaaa >> shift) & (1 << bit)) !== 0;
-        cityImprovementRegistry
+        // Its Palace is the old owner's capital, told once core-city says whose loss it was
+        //  (base-city-improvement-rules' `capitalChanged`).
+        (0, capitalChanged_1.whileCapturing)(capturedCity, () => cityImprovementRegistry
             .getByCity(capturedCity)
             .forEach((improvement) => {
             const bit = bitOf(improvement);
@@ -70,7 +73,7 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, 
                 (conquered && !kept(bit))) {
                 improvement.destroy();
             }
-        });
+        }));
     })),
 ];
 exports.getRules = getRules;
