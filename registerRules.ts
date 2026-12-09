@@ -11,10 +11,12 @@ import cityCost from './Rules/City/cost';
 import cityCreated from './Rules/City/created';
 import cityDestroyed from './Rules/City/destroyed';
 import cityGrow from './Rules/City/grow';
+import cityLost from './Rules/City/lost';
 import cityMeltdown from './Rules/City/meltdown';
 import cityPollution from './Rules/City/pollution';
 import cityPollutionDivisor from './Rules/City/pollution-divisor';
 import cityImprovementCreated from './Rules/CityImprovement/created';
+import cityImprovementDestroyed from './Rules/CityImprovement/destroyed';
 import cityYield from './Rules/City/yield';
 import cityYieldModifier from './Rules/City/yield-modifier';
 import playerPaysUpkeep from './Rules/Player/pays-upkeep';
@@ -60,6 +62,7 @@ export const register = (game: Game): void => {
     ...cityCreated(game.cities, game.cityImprovements, game.rules),
     ...cityDestroyed(game.cityImprovements),
     ...cityGrow(game.cityImprovements),
+    ...cityLost(game.cityImprovements, game.engine),
     ...cityPollution(
       game.cities,
       game.cityImprovements,
@@ -86,6 +89,7 @@ export const register = (game: Game): void => {
     }),
     ...cityPollutionDivisor(game.cityImprovements),
     ...cityImprovementCreated(game.cityImprovements, game.engine),
+    ...cityImprovementDestroyed(game.cityImprovements, game.engine),
     ...cityYield(game.cityImprovements),
     ...cityYieldModifier(game.cityImprovements),
     ...playerResearchComplete(game.cityImprovements, game.cities, game.engine),
