@@ -31,7 +31,7 @@ import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Effect from '@civ-clone/core-rule/Effect';
 import Player from '@civ-clone/core-player/Player';
 import { instance as rngInstance } from '@civ-clone/core-random';
-import { capturing } from '../../lib/palaceChanged';
+import { whileCapturing } from '@civ-clone/base-city-improvement-rules/lib/capitalChanged';
 import { isRevolt } from '@civ-clone/civ1-unit/lib/revolt';
 
 export const CAPTURED_LOSSES_RULE =
@@ -112,10 +112,9 @@ export const getRules: (
           kept = (bit: number): boolean =>
             bit < 16 && ((0xaaaa >> shift) & (1 << bit)) !== 0;
 
-        // Its Palace is the old owner's capital, told once core-city says whose loss it was (`lib/palaceChanged`).
-        capturing.add(capturedCity);
-
-        try {
+        // Its Palace is the old owner's capital, told once core-city says whose loss it was
+        //  (base-city-improvement-rules' `capitalChanged`).
+        whileCapturing(capturedCity, (): void =>
           cityImprovementRegistry
             .getByCity(capturedCity)
             .forEach((improvement: CityImprovement): void => {
@@ -134,10 +133,8 @@ export const getRules: (
               ) {
                 improvement.destroy();
               }
-            });
-        } finally {
-          capturing.delete(capturedCity);
-        }
+            })
+        );
       }
     )
   ),

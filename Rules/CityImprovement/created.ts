@@ -12,7 +12,7 @@ import Created from '@civ-clone/core-city-improvement/Rules/Created';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
 import { Palace } from '../../CityImprovements';
-import { replaced } from '../../lib/palaceChanged';
+import { replaceCapital } from '@civ-clone/base-city-improvement-rules/lib/capitalChanged';
 
 export const getRules: (
   cityImprovementRegistry?: CityImprovementRegistry,
@@ -42,10 +42,7 @@ export const getRules: (
           cityImprovement.city().player() === city.player()
       );
 
-      oldPalaces.forEach((oldPalace: CityImprovement): void => {
-        replaced.add(oldPalace);
-        oldPalace.destroy();
-      });
+      oldPalaces.forEach(replaceCapital);
 
       engine.emit(
         'palace:changed',
