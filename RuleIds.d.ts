@@ -17,3 +17,9 @@ export declare const PERSON_PAYS_UPKEEP_RULE =
 /** A Courthouse halves its city's corruption before the trade is split, as v474.05. */
 export declare const COURTHOUSE_RULE =
   'civ1-city-improvement:city/yield/courthouse';
+/**
+ * A unit built in a city with Barracks is a veteran, granted through core-unit-promotion's `grantPromotion` (cause
+ *  `building`, source `Barracks`).
+ */
+export declare const BARRACKS_VETERAN_RULE =
+  'civ1-city-improvement:unit/created/veteran/Barracks';

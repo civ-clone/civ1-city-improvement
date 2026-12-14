@@ -41,7 +41,7 @@ const register = (game) => {
         randomNumberGenerator: game.rng,
         ruleRegistry: game.rules,
         tileImprovementRegistry: game.tileImprovements,
-    }), ...(0, pollution_divisor_1.default)(game.cityImprovements), ...(0, created_2.default)(game.cityImprovements, game.engine), ...(0, destroyed_2.default)(game.cityImprovements, game.engine), ...(0, yield_1.default)(game.cityImprovements), ...(0, yield_modifier_1.default)(game.cityImprovements), ...(0, research_complete_1.default)(game.cityImprovements, game.cities, game.engine), ...(0, created_3.default)(game.cityImprovements, game.unitImprovements));
+    }), ...(0, pollution_divisor_1.default)(game.cityImprovements), ...(0, created_2.default)(game.cityImprovements, game.engine), ...(0, destroyed_2.default)(game.cityImprovements, game.engine), ...(0, yield_1.default)(game.cityImprovements), ...(0, yield_modifier_1.default)(game.cityImprovements), ...(0, research_complete_1.default)(game.cityImprovements, game.cities, game.engine), ...(0, created_3.default)(game.cityImprovements, game.unitImprovements, game.rules));
 };
 exports.register = register;
 // The plugin loader imports each package for this side effect. Until it passes
