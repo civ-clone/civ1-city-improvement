@@ -93,7 +93,7 @@ export const register = (game: Game): void => {
     ...cityYield(game.cityImprovements),
     ...cityYieldModifier(game.cityImprovements),
     ...playerResearchComplete(game.cityImprovements, game.cities, game.engine),
-    ...unitCreated(game.cityImprovements, game.unitImprovements)
+    ...unitCreated(game.cityImprovements, game.unitImprovements, game.rules)
   );
 };
 
