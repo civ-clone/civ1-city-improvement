@@ -8,6 +8,7 @@ const Engine_1 = require("@civ-clone/core-engine/Engine");
 const CityImprovements_1 = require("../../CityImprovements");
 const Complete_1 = require("@civ-clone/core-science/Rules/Complete");
 const Criterion_1 = require("@civ-clone/core-rule/Criterion");
+const Description_1 = require("@civ-clone/core-rule/Description");
 const Effect_1 = require("@civ-clone/core-rule/Effect");
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, cityRegistry = CityRegistry_1.instance, engine = Engine_1.instance) => [
     // As v474.05: each discovery removes the discovering player's Barracks, without refunding them, and the player is
@@ -22,6 +23,13 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance, 
         .filter((cityImprovement) => cityImprovement instanceof ImprovementType));
     obsolete.forEach((cityImprovement) => cityImprovement.destroy());
     engine.emit('city-improvement:obsolete', player, advance, ImprovementType, obsolete);
+}), 
+// For the Civilopedia (civ-clone/web-renderer#1281): what the discovery takes, beside the upkeep each stage has
+//  (`cost.ts`).
+new Description_1.default({
+    type: 'lost_on_discovery',
+    subject: ImprovementType,
+    advance: ObsoletingAdvance,
 })));
 exports.getRules = getRules;
 exports.default = exports.getRules;

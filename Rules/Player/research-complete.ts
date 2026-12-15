@@ -17,6 +17,7 @@ import City from '@civ-clone/core-city/City';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Complete from '@civ-clone/core-science/Rules/Complete';
 import Criterion from '@civ-clone/core-rule/Criterion';
+import Description from '@civ-clone/core-rule/Description';
 import Effect from '@civ-clone/core-rule/Effect';
 import PlayerResearch from '@civ-clone/core-science/PlayerResearch';
 
@@ -67,6 +68,13 @@ export const getRules: (
             ImprovementType,
             obsolete
           );
+        }),
+        // For the Civilopedia (civ-clone/web-renderer#1281): what the discovery takes, beside the upkeep each stage has
+        //  (`cost.ts`).
+        new Description({
+          type: 'lost_on_discovery',
+          subject: ImprovementType,
+          advance: ObsoletingAdvance,
         })
       )
   );
