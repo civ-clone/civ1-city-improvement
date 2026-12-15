@@ -1,6 +1,8 @@
 import * as CityImprovements from '../CityImprovements';
 import {
   Automobile,
+  Combustion,
+  Gunpowder,
   Industrialization,
   MassProduction,
   Plastics,
@@ -15,6 +17,7 @@ import cost from '../Rules/City/cost';
 import grow from '../Rules/City/grow';
 import pollution from '../Rules/City/pollution';
 import pollutionDivisor from '../Rules/City/pollution-divisor';
+import researchComplete from '../Rules/Player/research-complete';
 import unitCreated from '../Rules/Unit/created';
 import { Corruption } from '../Yields';
 import courthouse from '../Rules/City/yield';
@@ -38,6 +41,29 @@ const registryOf = (...improvements: Class[]): any => ({
   city: any = { player: (): null => null };
 
 describe('descriptions', (): void => {
+  it('each discovery that takes the Barracks says so, and is the one its rule acts on (civ-clone/web-renderer#1281)', (): void => {
+    const cases = described(researchComplete());
+
+    expect(
+      cases.map(([, { type, subject, advance }]) => [type, subject, advance])
+    ).to.eql([
+      ['lost_on_discovery', CityImprovements.Barracks, Gunpowder],
+      ['lost_on_discovery', CityImprovements.Barracks, Combustion],
+    ]);
+
+    cases.forEach(([rule, { advance }]): void => {
+      const Advance = advance as new () => unknown;
+
+      expect(rule.validate({} as any, new Advance() as any)).to.be.true;
+      expect(
+        rule.validate(
+          {} as any,
+          new (advance === Gunpowder ? Combustion : Gunpowder)() as any
+        )
+      ).to.be.false;
+    });
+  });
+
   it('a yield modifier adds the share of the yield it says it does', (): void => {
     const cases = described(yieldModifier(registryOf()));
 
