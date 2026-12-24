@@ -13,8 +13,13 @@ import Grow from '@civ-clone/core-city-growth/Rules/Grow';
 import { growthLimit } from '@civ-clone/base-city-growth-limit/lib/growthLimit';
 import { growthLimits } from '../../lib/growthLimit';
 
-/** The share of the food box a Granary keeps when its city grows. */
+/** The share of the food box a Granary keeps when its city grows: of a person's box, whoever's the city is. */
 export const granaryStore: number = 0.5;
+
+// v474.05 (`CityWorker.cs`): `city.FoodCount = (5 * city.ActualSize) + 5`, half of a person's food box, though a
+//  computer player's box is larger or smaller with the difficulty (civ1-city's `growth-cost`).
+const granaryFood = (cityGrowth: CityGrowth): number =>
+  (cityGrowth.size() + 1) * 10 * granaryStore;
 
 export const getRules: (
   cityImprovementRegistry?: CityImprovementRegistry
@@ -52,7 +57,7 @@ export const getRules: (
         )
     ),
     new Effect((cityGrowth: CityGrowth): void =>
-      cityGrowth.add(new FoodStorage(cityGrowth.cost().value() * granaryStore))
+      cityGrowth.add(new FoodStorage(granaryFood(cityGrowth)))
     ),
     new Description({
       type: 'growth_store',

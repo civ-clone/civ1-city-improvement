@@ -169,6 +169,7 @@ describe('descriptions', (): void => {
       {
         city: () => city,
         cost: () => ({ value: () => 30 }),
+        size: () => 2,
         add: (value: Yield) => added.push(value),
       } as any,
       null
