@@ -8,6 +8,10 @@ import CityGrowth from '@civ-clone/core-city-growth/CityGrowth';
 import Effect from '@civ-clone/core-rule/Effect';
 import Shrink from '@civ-clone/core-city-growth/Rules/Shrink';
 import cityGrow from '@civ-clone/civ1-city/Rules/City/grow';
+import growthCost from '@civ-clone/civ1-city/Rules/City/growth-cost';
+import ClientRegistry from '@civ-clone/core-client/ClientRegistry';
+import GameDifficultyRegistry from '@civ-clone/core-difficulty/GameDifficultyRegistry';
+import { Emperor } from '@civ-clone/civ1-difficulty/Difficulties';
 import grow from '../Rules/City/grow';
 import growthLimitData from '../AdditionalData/growthLimit';
 import created from '@civ-clone/civ1-city/Rules/City/created';
@@ -25,6 +29,7 @@ describe('city:grow', (): void => {
     cityGrowthRegistry = new CityGrowthRegistry(),
     cityBuildRegistry = new CityBuildRegistry(),
     cityImprovementRegistry = new CityImprovementRegistry(),
+    clientRegistry = new ClientRegistry(),
     tileImprovementRegistry = new TileImprovementRegistry(),
     availableCityBuildItemsRegistry = new AvailableCityBuildItemsRegistry(),
     playerWorldRegistry = new PlayerWorldRegistry(),
@@ -43,6 +48,7 @@ describe('city:grow', (): void => {
       undefined,
       workedTileRegistry
     ),
+    ...growthCost(new GameDifficultyRegistry(), clientRegistry),
     ...grow(cityImprovementRegistry),
     ...improvementCreated(cityImprovementRegistry)
   );
@@ -76,6 +82,32 @@ describe('city:grow', (): void => {
       expect(cityGrowth.cost().value()).to.equal(expectedCost);
       expect(cityGrowth.progress().value()).to.equal(expectedFoodStorage);
     });
+  });
+
+  it('should store as much for a computer player, whose food box differs by level', async (): Promise<void> => {
+    const rules = new RuleRegistry(),
+      growths = new CityGrowthRegistry(),
+      improvements = new CityImprovementRegistry(),
+      difficulty = new GameDifficultyRegistry(),
+      city = await setUpCity({
+        ruleRegistry: rules,
+        cityGrowthRegistry: growths,
+      }),
+      // With no client, it isn't a person's.
+      cityGrowth = growths.getByCity(city);
+
+    difficulty.set(Emperor);
+    rules.register(
+      ...cityGrow(growths),
+      ...growthCost(difficulty, new ClientRegistry()),
+      ...grow(improvements),
+      ...improvementCreated(improvements)
+    );
+    new Granary(city, rules);
+    cityGrowth.grow();
+
+    expect(cityGrowth.cost().value()).to.equal(24);
+    expect(cityGrowth.progress().value()).to.equal(15);
   });
 
   it('should shrink a city back to 10 without an Aqueduct, with the Aqueduct as its cause', async (): Promise<void> => {

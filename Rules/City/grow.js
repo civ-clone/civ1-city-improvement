@@ -10,8 +10,11 @@ const Yields_1 = require("../../Yields");
 const Grow_1 = require("@civ-clone/core-city-growth/Rules/Grow");
 const growthLimit_1 = require("@civ-clone/base-city-growth-limit/lib/growthLimit");
 const growthLimit_2 = require("../../lib/growthLimit");
-/** The share of the food box a Granary keeps when its city grows. */
+/** The share of the food box a Granary keeps when its city grows: of a person's box, whoever's the city is. */
 exports.granaryStore = 0.5;
+// v474.05 (`CityWorker.cs`): `city.FoodCount = (5 * city.ActualSize) + 5`, half of a person's food box, though a
+//  computer player's box is larger or smaller with the difficulty (civ1-city's `growth-cost`).
+const granaryFood = (cityGrowth) => (cityGrowth.size() + 1) * 10 * exports.granaryStore;
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) => [
     new Grow_1.default(
     // Past the limit, as it has just grown: shrinking back undoes the growth.
@@ -27,7 +30,7 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) 
     })))),
     new Grow_1.default(new Criterion_1.default((cityGrowth) => cityImprovementRegistry
         .getByCity(cityGrowth.city())
-        .some((improvement) => improvement instanceof CityImprovements_1.Granary)), new Effect_1.default((cityGrowth) => cityGrowth.add(new Yields_1.FoodStorage(cityGrowth.cost().value() * exports.granaryStore))), new Description_1.default({
+        .some((improvement) => improvement instanceof CityImprovements_1.Granary)), new Effect_1.default((cityGrowth) => cityGrowth.add(new Yields_1.FoodStorage(granaryFood(cityGrowth)))), new Description_1.default({
         type: 'growth_store',
         subject: CityImprovements_1.Granary,
         value: exports.granaryStore,
