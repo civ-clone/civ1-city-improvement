@@ -137,6 +137,24 @@ describe('city:grow', (): void => {
     expect(causes).to.deep.equal([Aqueduct]);
   });
 
+  // civ-clone/web-renderer#2374: v474.05 fills the store from size 11, then takes the citizen back.
+  it('should keep the food of the size it grew to in a Granary, when it shrinks back without an Aqueduct', async (): Promise<void> => {
+    const city = await setUpCity({
+        size: 10,
+        ruleRegistry,
+        cityGrowthRegistry,
+        playerWorldRegistry,
+        workedTileRegistry,
+      }),
+      cityGrowth = cityGrowthRegistry.getByCity(city);
+
+    new Granary(city, ruleRegistry);
+    cityGrowth.grow();
+
+    expect(cityGrowth.size()).to.equal(10);
+    expect(cityGrowth.progress().value()).to.equal(60);
+  });
+
   // civ-clone/web-renderer#781: what a renderer is told in place of turns to a growth that won't happen.
   it('sends the Aqueduct a city at size 10 needs to grow, and nothing below that or once it has one', async (): Promise<void> => {
     const [additionalData] = growthLimitData(cityImprovementRegistry),

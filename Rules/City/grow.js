@@ -16,6 +16,15 @@ exports.granaryStore = 0.5;
 //  computer player's box is larger or smaller with the difficulty (civ1-city's `growth-cost`).
 const granaryFood = (cityGrowth) => (cityGrowth.size() + 1) * 10 * exports.granaryStore;
 const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) => [
+    // Before the limit's rule, as v474.05 fills the store at the size the city has grown to, and only then takes the citizen
+    //  back: 60, not 55, in a city kept at 10 (civ-clone/web-renderer#2374).
+    new Grow_1.default(new Criterion_1.default((cityGrowth) => cityImprovementRegistry
+        .getByCity(cityGrowth.city())
+        .some((improvement) => improvement instanceof CityImprovements_1.Granary)), new Effect_1.default((cityGrowth) => cityGrowth.add(new Yields_1.FoodStorage(granaryFood(cityGrowth)))), new Description_1.default({
+        type: 'growth_store',
+        subject: CityImprovements_1.Granary,
+        value: exports.granaryStore,
+    })),
     new Grow_1.default(
     // Past the limit, as it has just grown: shrinking back undoes the growth.
     new Criterion_1.default((cityGrowth) => {
@@ -28,13 +37,6 @@ const getRules = (cityImprovementRegistry = CityImprovementRegistry_1.instance) 
         subject: Improvement,
         value: size,
     })))),
-    new Grow_1.default(new Criterion_1.default((cityGrowth) => cityImprovementRegistry
-        .getByCity(cityGrowth.city())
-        .some((improvement) => improvement instanceof CityImprovements_1.Granary)), new Effect_1.default((cityGrowth) => cityGrowth.add(new Yields_1.FoodStorage(granaryFood(cityGrowth)))), new Description_1.default({
-        type: 'growth_store',
-        subject: CityImprovements_1.Granary,
-        value: exports.granaryStore,
-    })),
 ];
 exports.getRules = getRules;
 exports.default = exports.getRules;

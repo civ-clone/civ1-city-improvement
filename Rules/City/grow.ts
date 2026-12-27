@@ -26,6 +26,26 @@ export const getRules: (
 ) => Grow[] = (
   cityImprovementRegistry: CityImprovementRegistry = cityImprovementRegistryInstance
 ): Grow[] => [
+  // Before the limit's rule, as v474.05 fills the store at the size the city has grown to, and only then takes the citizen
+  //  back: 60, not 55, in a city kept at 10 (civ-clone/web-renderer#2374).
+  new Grow(
+    new Criterion((cityGrowth: CityGrowth): boolean =>
+      cityImprovementRegistry
+        .getByCity(cityGrowth.city())
+        .some(
+          (improvement: CityImprovement): boolean =>
+            improvement instanceof Granary
+        )
+    ),
+    new Effect((cityGrowth: CityGrowth): void =>
+      cityGrowth.add(new FoodStorage(granaryFood(cityGrowth)))
+    ),
+    new Description({
+      type: 'growth_store',
+      subject: Granary,
+      value: granaryStore,
+    })
+  ),
   new Grow(
     // Past the limit, as it has just grown: shrinking back undoes the growth.
     new Criterion((cityGrowth: CityGrowth): boolean => {
@@ -46,24 +66,6 @@ export const getRules: (
         value: size,
       }))
     )
-  ),
-  new Grow(
-    new Criterion((cityGrowth: CityGrowth): boolean =>
-      cityImprovementRegistry
-        .getByCity(cityGrowth.city())
-        .some(
-          (improvement: CityImprovement): boolean =>
-            improvement instanceof Granary
-        )
-    ),
-    new Effect((cityGrowth: CityGrowth): void =>
-      cityGrowth.add(new FoodStorage(granaryFood(cityGrowth)))
-    ),
-    new Description({
-      type: 'growth_store',
-      subject: Granary,
-      value: granaryStore,
-    })
   ),
 ];
 
